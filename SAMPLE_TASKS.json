@@ -1,0 +1,84 @@
+{
+  "tasks": [
+    {
+      "id": "task1",
+      "title": "Fix critical login bug",
+      "due_date": "2025-11-27",
+      "estimated_hours": 3,
+      "importance": 9,
+      "dependencies": []
+    },
+    {
+      "id": "task2",
+      "title": "Update documentation",
+      "due_date": "2025-12-15",
+      "estimated_hours": 5,
+      "importance": 4,
+      "dependencies": ["task1"]
+    },
+    {
+      "id": "task3",
+      "title": "Code review for team",
+      "due_date": "2025-11-28",
+      "estimated_hours": 2,
+      "importance": 6,
+      "dependencies": []
+    },
+    {
+      "id": "task4",
+      "title": "Optimize database queries",
+      "due_date": "2025-12-05",
+      "estimated_hours": 6,
+      "importance": 7,
+      "dependencies": ["task1"]
+    },
+    {
+      "id": "task5",
+      "title": "Write unit tests",
+      "due_date": "2025-12-10",
+      "estimated_hours": 4,
+      "importance": 8,
+      "dependencies": ["task3"]
+    },
+    {
+      "id": "task6",
+      "title": "Quick typo fix",
+      "due_date": "2025-11-30",
+      "estimated_hours": 0.5,
+      "importance": 2,
+      "dependencies": []
+    },
+    {
+      "id": "task7",
+      "title": "Client meeting prep",
+      "due_date": "2025-11-26",
+      "estimated_hours": 1.5,
+      "importance": 7,
+      "dependencies": []
+    },
+    {
+      "id": "task8",
+      "title": "Deploy to staging",
+      "due_date": "2025-12-01",
+      "estimated_hours": 2,
+      "importance": 9,
+      "dependencies": ["task1", "task3"]
+    },
+    {
+      "id": "task9",
+      "title": "Plan next sprint",
+      "due_date": "2025-12-03",
+      "estimated_hours": 3,
+      "importance": 6,
+      "dependencies": []
+    },
+    {
+      "id": "task10",
+      "title": "Security audit",
+      "due_date": "2025-11-29",
+      "estimated_hours": 4,
+      "importance": 10,
+      "dependencies": []
+    }
+  ]
+}

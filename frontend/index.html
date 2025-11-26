@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Priority Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📊 Task Priority Analyzer</h1>
+                <p class="subtitle">Intelligently prioritize your tasks based on urgency, importance, effort, and dependencies</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Input Section -->
+            <section class="input-section">
+                <div class="card">
+                    <h2>Add Tasks</h2>
+                    
+                    <!-- Individual Task Input -->
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" data-tab="single">Single Task</button>
+                        <button class="tab-btn" data-tab="bulk">Bulk Import (JSON)</button>
+                    </div>
+
+                    <!-- Single Task Tab -->
+                    <div class="tab-content active" id="single-tab">
+                        <form id="singleTaskForm" class="task-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="title">Task Title *</label>
+                                    <input type="text" id="title" name="title" placeholder="e.g., Fix login bug" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="dueDate">Due Date *</label>
+                                    <input type="date" id="dueDate" name="due_date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="estimatedHours">Estimated Hours *</label>
+                                    <input type="number" id="estimatedHours" name="estimated_hours" min="0.5" step="0.5" placeholder="e.g., 3" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="importance">Importance (1-10) *</label>
+                                    <div class="importance-input">
+                                        <input type="range" id="importance" name="importance" min="1" max="10" value="5">
+                                        <span class="importance-value" id="importanceValue">5</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dependencies">Task Dependencies</label>
+                                <input type="text" id="dependencies" name="dependencies" placeholder="e.g., task1, task2 (comma-separated task IDs)">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Add Task</button>
+                        </form>
+                    </div>
+
+                    <!-- Bulk Import Tab -->
+                    <div class="tab-content" id="bulk-tab">
+                        <div class="bulk-input">
+                            <label for="bulkJson">Paste JSON Array</label>
+                            <textarea id="bulkJson" placeholder='[
+  {
+    "id": "task1",
+    "title": "Fix login bug",
+    "due_date": "2025-11-30",
+    "estimated_hours": 3,
+    "importance": 8,
+    "dependencies": []
+  },
+  ...
+]'></textarea>
+                            <button type="button" class="btn btn-primary" onclick="importBulkTasks()">Import Tasks</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks List -->
+                <div class="card">
+                    <h3>Tasks to Analyze (<span id="taskCount">0</span>)</h3>
+                    <div id="tasksList" class="tasks-list"></div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="card control-panel">
+                    <div class="controls-row">
+                        <div class="form-group">
+                            <label for="strategySelect">Prioritization Strategy:</label>
+                            <select id="strategySelect" class="strategy-select">
+                                <option value="smart_balance">🎯 Smart Balance (Recommended)</option>
+                                <option value="fastest_wins">⚡ Fastest Wins</option>
+                                <option value="high_impact">⭐ High Impact</option>
+                                <option value="deadline_driven">📅 Deadline Driven</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="controls-row">
+                        <button type="button" class="btn btn-success" onclick="analyzeTasks()">
+                            🔍 Analyze & Prioritize
+                        </button>
+                        <button type="button" class="btn btn-info" onclick="getSuggestions()">
+                            💡 Get Today's Suggestions
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearTasks()">
+                            🗑️ Clear All
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Output Section -->
+            <section class="output-section">
+                <div id="resultsContainer" style="display: none;">
+                    <div class="card">
+                        <div class="results-header">
+                            <h2 id="resultsTitle">Prioritized Tasks</h2>
+                            <span id="strategyDisplay" class="strategy-badge"></span>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div id="loadingState" class="loading-state" style="display: none;">
+                            <div class="spinner"></div>
+                            <p>Analyzing your tasks...</p>
+                        </div>
+
+                        <!-- Error State -->
+                        <div id="errorState" class="error-state" style="display: none;">
+                            <p id="errorMessage"></p>
+                            <button type="button" class="btn btn-secondary" onclick="closeError()">Dismiss</button>
+                        </div>
+
+                        <!-- Results Table -->
+                        <div id="resultsTable" style="display: none;" class="results-table">
+                            <div class="table-controls">
+                                <label>
+                                    <input type="checkbox" id="showScoreBreakdown" checked> Show Score Breakdown
+                                </label>
+                            </div>
+                            <table class="tasks-table">
+                                <thead>
+                                    <tr>
+                                        <th class="rank">Rank</th>
+                                        <th class="title">Task Title</th>
+                                        <th class="score">Priority Score</th>
+                                        <th class="breakdown">Score Details</th>
+                                        <th class="deadline">Due Date</th>
+                                        <th class="effort">Effort</th>
+                                        <th class="importance">Importance</th>
+                                        <th class="reason">Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsBody">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Suggestions View -->
+                        <div id="suggestionsView" style="display: none;" class="suggestions-view">
+                            <div class="suggestions-list" id="suggestionsList"></div>
+                        </div>
+
+                        <!-- Strategy Explanation -->
+                        <div class="strategy-info">
+                            <h3>About the Selected Strategy</h3>
+                            <p id="strategyDescription"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="card empty-state">
+                    <p class="empty-icon">📭</p>
+                    <p>Add some tasks and click "Analyze & Prioritize" to get started!</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Task Priority Analyzer • © 2025 • Built with ❤️</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
